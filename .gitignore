@@ -1,0 +1,9 @@
+*.zip
+*.bin
+*.hex
+build/
+out/
+*.o
+*.elf
+*.map
+

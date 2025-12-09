@@ -1,0 +1,16 @@
+CC = arm-none-eabi-gcc
+CFLAGS = -mcpu=cortex-m4 -mthumb -Os -Wall -Wextra
+LDFLAGS = -T app.ld -Wl,--gc-sections -nostdlib -nostartfiles
+
+# automatically get all .c files and convert to .o
+OBJS = $(patsubst %.c,%.o,$(wildcard *.c))
+
+app.elf: $(OBJS)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+clean:
+	rm -f $(OBJS) app.elf
+

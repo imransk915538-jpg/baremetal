@@ -1,0 +1,22 @@
+SRCS = main.c
+OBJS = $(SRCS:.c=.o)
+
+CC = arm-none-eabi-gcc
+CFLAGS = -mcpu=cortex-m4 -mthumb -Os -Wall -Wextra
+LDFLAGS = -T app.ld -Wl,--gc-sections -nostdlib -nostartfiles
+
+# Final target
+app.elf: $(OBJS)
+	#the -o $@ work any where before or after iput
+#	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
+	$(CC) $(CFLAGS) $(LDFLAGS)  $^  -o $@
+
+# Rule to compile each .c into .o
+%.o: %.c
+	#-o $@ work any where before or after input
+	#$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -c  -o $@ $<
+
+clean:
+	rm -f $(OBJS) app.elf
+

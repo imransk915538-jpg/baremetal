@@ -1,0 +1,43 @@
+CC = arm-none-eabi-gcc
+OBJCOPY = arm-none-eabi-objcopy
+OBJDUMP = arm-none-eabi-objdump
+
+CFLAGS = -mcpu=cortex-m4 -mthumb -Os -Wall -Wextra
+LDFLAGS = -T app.ld -Wl,--gc-sections -nostdlib -nostartfiles
+
+# Default build
+all: app.bin
+
+# Preprocessing stage: C -> preprocessed C
+main.i: main.c
+	$(CC) $(CFLAGS) -E main.c -o main.i
+
+# Compile to assembly: C -> .s
+main.s: main.c
+	$(CC) $(CFLAGS) -S main.c -o main.s
+
+# Compile to object: C -> .o
+main.o: main.c
+	$(CC) $(CFLAGS) -c main.c -o main.o
+
+# Link object(s) into ELF
+app.elf: main.o
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
+
+# Convert ELF -> BIN
+app.bin: app.elf
+	$(OBJCOPY) -O binary $< $@
+
+# Disassemble object file
+disasm: main.o
+	$(OBJDUMP) -d main.o > main_disasm.txt
+	@echo "Disassembly written to main_disasm.txt"
+
+# Disassemble with C source interleaved
+disasm-src: main.o
+	$(OBJDUMP) -S main.o > main_disasm_src.txt
+	@echo "Source + assembly written to main_disasm_src.txt"
+
+clean:
+	rm -f *.o *.elf *.bin *.s *.txt *.i
+
